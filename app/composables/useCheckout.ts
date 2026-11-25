@@ -46,7 +46,8 @@ export function useCheckout() {
     const e: Record<string, string> = {}
     const f = form.value
     if (!f.name.trim()) e.name = 'Вкажіть ім\'я'
-    if (f.phone.replace(/\D/g, '').length !== 12) e.phone = 'Вкажіть номер у форматі +380 XX XXX XX XX'
+    const phoneErr = phoneError(f.phone)
+    if (phoneErr) e.phone = phoneErr
     if (f.mode === 'delivery' && !f.address.trim()) e.address = 'Вкажіть адресу доставки'
     if (f.when === 'time' && !f.date) e.date = 'Оберіть дату'
     if (f.when === 'time' && !f.time) e.time = 'Оберіть час'

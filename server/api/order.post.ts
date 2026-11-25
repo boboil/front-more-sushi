@@ -24,6 +24,11 @@ export default defineEventHandler(async (event): Promise<OrderResponse> => {
     throw createError({ statusCode: 422, data: { errors: { lines: 'Кошик порожній' } } })
   }
 
+  const phoneErr = phoneError(body.phone ?? '')
+  if (phoneErr) {
+    throw createError({ statusCode: 422, data: { errors: { phone: phoneErr } } })
+  }
+
   // Ціни рахуємо на сервері з актуального меню, а не довіряємо клієнту
   const menu = await $fetch<Menu>('/api/menu')
   const byId = new Map(menu.products.map(p => [p.id, p]))
