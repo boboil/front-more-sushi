@@ -5,12 +5,9 @@ type CheckoutForm = Omit<OrderRequest, 'lines' | 'promoCode' | 'attribution' | '
 const REMEMBER_FIELDS = ['name', 'phone', 'address', 'entrance', 'mode'] as const
 type Remembered = Partial<Pick<CheckoutForm, typeof REMEMBER_FIELDS[number]>>
 
-/** "0991234567" / "380991234567" → "+380 99 123 45 67" */
+/** "0991234567" / "380991234567" / "+380 380 99…" → "+380 99 123 45 67" */
 export function formatPhone(value: string): string {
-  let d = value.replace(/\D/g, '')
-  if (d.startsWith('0')) d = `38${d}`
-  else if (d && !d.startsWith('380')) d = `380${d}`
-  d = d.slice(0, 12)
+  const d = normalizePhoneDigits(value)
   if (!d) return ''
   const parts = [d.slice(0, 3), d.slice(3, 5), d.slice(5, 8), d.slice(8, 10), d.slice(10, 12)].filter(Boolean)
   return `+${parts.join(' ')}`

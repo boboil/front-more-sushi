@@ -24,7 +24,9 @@ export default defineEventHandler(async (event): Promise<OrderResponse> => {
     throw createError({ statusCode: 422, data: { errors: { lines: 'Кошик порожній' } } })
   }
 
-  const phoneErr = phoneError(body.phone ?? '')
+  // повторний код країни (380380…) і зайвий 0 прибираємо ще й тут — на випадок старої вкладки
+  body.phone = `+${normalizePhoneDigits(body.phone ?? '')}`
+  const phoneErr = phoneError(body.phone)
   if (phoneErr) {
     throw createError({ statusCode: 422, data: { errors: { phone: phoneErr } } })
   }
@@ -62,7 +64,7 @@ export default defineEventHandler(async (event): Promise<OrderResponse> => {
       body: {
         customer: {
           name: body.name?.trim(),
-          phone: (body.phone ?? '').replace(/[^\d+]/g, ''),
+          phone: body.phone,
           delivery: isDelivery ? DELIVERY.delivery : DELIVERY.pickup,
           // для самовивозу старий фронт слав порожні рядки
           street: isDelivery ? body.address?.trim() ?? '' : '',
